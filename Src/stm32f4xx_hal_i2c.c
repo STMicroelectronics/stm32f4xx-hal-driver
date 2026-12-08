@@ -4663,6 +4663,13 @@ HAL_StatusTypeDef HAL_I2C_Slave_Seq_Receive_DMA(I2C_HandleTypeDef *hi2c, uint8_t
   */
 HAL_StatusTypeDef HAL_I2C_EnableListen_IT(I2C_HandleTypeDef *hi2c)
 {
+  uint32_t primask_bit;
+  HAL_StatusTypeDef status = HAL_BUSY;
+
+  /* Enter critical section */
+  primask_bit = __get_PRIMASK();
+  __set_PRIMASK(1U);
+
   if (hi2c->State == HAL_I2C_STATE_READY)
   {
     hi2c->State = HAL_I2C_STATE_LISTEN;
@@ -4680,12 +4687,13 @@ HAL_StatusTypeDef HAL_I2C_EnableListen_IT(I2C_HandleTypeDef *hi2c)
     /* Enable EVT and ERR interrupt */
     __HAL_I2C_ENABLE_IT(hi2c, I2C_IT_EVT | I2C_IT_ERR);
 
-    return HAL_OK;
+    status = HAL_OK;
   }
-  else
-  {
-    return HAL_BUSY;
-  }
+
+  /* Exit critical section: restore previous priority mask */
+  __set_PRIMASK(primask_bit);
+
+  return status;
 }
 
 /**
@@ -4698,6 +4706,12 @@ HAL_StatusTypeDef HAL_I2C_DisableListen_IT(I2C_HandleTypeDef *hi2c)
 {
   /* Declaration of tmp to prevent undefined behavior of volatile usage */
   uint32_t tmp;
+  uint32_t primask_bit;
+  HAL_StatusTypeDef status = HAL_BUSY;
+
+  /* Enter critical section */
+  primask_bit = __get_PRIMASK();
+  __set_PRIMASK(1U);
 
   /* Disable Address listen mode only if a transfer is not ongoing */
   if (hi2c->State == HAL_I2C_STATE_LISTEN)
@@ -4713,12 +4727,13 @@ HAL_StatusTypeDef HAL_I2C_DisableListen_IT(I2C_HandleTypeDef *hi2c)
     /* Disable EVT and ERR interrupt */
     __HAL_I2C_DISABLE_IT(hi2c, I2C_IT_EVT | I2C_IT_ERR);
 
-    return HAL_OK;
+    status = HAL_OK;
   }
-  else
-  {
-    return HAL_BUSY;
-  }
+
+  /* Exit critical section: restore previous priority mask */
+  __set_PRIMASK(primask_bit);
+
+  return status;
 }
 
 /**
